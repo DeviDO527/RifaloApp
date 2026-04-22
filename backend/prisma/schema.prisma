@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  password   String
+  created_at DateTime @default(now())
+  raffles    Raffle[]
+}
+
+model Raffle {
+  id           Int      @id @default(autoincrement())
+  user_id      Int
+  name         String
+  prize        String
+  ticket_price String
+  draw_date    DateTime
+  draw_method  String
+  created_at   DateTime @default(now())
+  user         User     @relation(fields: [user_id], references: [id])
+  tickets      Ticket[]
+}
+
+model Ticket {
+  id          Int       @id @default(autoincrement())
+  raffle_id   Int
+  number      Int
+  status      String    @default("available") // "available", "sold"
+  buyer_name  String?
+  buyer_phone String?
+  assigned_at DateTime?
+  raffle      Raffle    @relation(fields: [raffle_id], references: [id])
+
+  @@unique([raffle_id, number])
+}
